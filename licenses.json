@@ -1,6 +1,17 @@
 {
   "version": 1,
-  "updated_at": "2026-12-29T00:00:00Z",
+  "updated_at": "2026-12-29T14:47:54.376Z",
   "notice": "",
-  "devices": {}
+  "devices": {
+    "HPJ91M6ATC6S9W31": {
+      "name": "عميل الاختبار — متجر النور",
+      "note": "",
+      "status": "active",
+      "activated_at": "2026-12-29",
+      "expires_hint": "2027-03-29",
+      "history": [
+        "+90 يوم — كود 29‏/12‏/2026"
+      ]
+    }
+  }
 }
