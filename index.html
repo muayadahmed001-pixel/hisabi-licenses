@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة إدارة الاشتراكات — حساباتي</title>
+<style>
+  :root {
+    --blue: #2563EB; --blue-dark: #1E40AF; --blue-darker: #1E3A8A;
+    --blue-light: #EFF6FF; --border: #E5EAF3; --ink: #0F172A;
+    --ink-soft: #64748B; --bg: #F4F6FB; --green: #16A34A; --red: #DC2626;
+    --purple: #7C3AED; --amber: #D97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .topbar { background: linear-gradient(135deg, #3B82F6, #1D4ED8); color: #fff; padding: 18px 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .topbar .logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .topbar h1 { font-size: 19px; font-weight: 800; }
+  .topbar .sub { font-size: 12px; opacity: .85; }
+  .topbar .conn { margin-inline-start: auto; font-size: 12px; background: rgba(255,255,255,.14); padding: 7px 13px; border-radius: 20px; }
+  .conn.ok { background: rgba(22,163,74,.35); } .conn.bad { background: rgba(220,38,38,.4); }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 60px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--border); background: #fff; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--ink-soft); }
+  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .ic { width: 30px; height: 30px; border-radius: 9px; background: var(--blue-light); color: var(--blue); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin: 10px 0 5px; }
+  input, select, textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #BFDBFE; border-color: var(--blue); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; } .row > * { flex: 1; min-width: 180px; }
+  button { border: none; border-radius: 10px; padding: 10px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; background: var(--blue); color: #fff; }
+  button:hover { background: var(--blue-dark); }
+  button.ghost { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+  button.danger { background: #fff; color: var(--red); border: 1px solid var(--red); }
+  button.danger:hover { background: #FEF2F2; }
+  button.small { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .result-box { margin-top: 14px; background: var(--blue-light); border: 1px dashed var(--blue); border-radius: 14px; padding: 16px; text-align: center; display: none; }
+  .result-box .code { font-size: 26px; font-weight: 800; letter-spacing: 3px; color: var(--blue); font-family: "Consolas", monospace; direction: ltr; }
+  .result-box .meta { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: right; padding: 10px 8px; background: var(--blue); color: #fff; font-size: 12px; white-space: nowrap; }
+  th:first-child { border-radius: 0 10px 0 0; } th:last-child { border-radius: 10px 0 0 0; }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: #F8FAFC; }
+  .mono { font-family: "Consolas", monospace; direction: ltr; text-align: left; font-size: 12px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge.active { background: #DCFCE7; color: var(--green); }
+  .badge.revoked { background: #FEE2E2; color: var(--red); }
+  .badge.trial { background: #FEF3C7; color: var(--amber); }
+  .empty { text-align: center; color: var(--ink-soft); padding: 30px; font-size: 13px; }
+  .toast { position: fixed; bottom: 20px; right: 50%; transform: translateX(50%); background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 13.5px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
+  .toast.show { opacity: 1; }
+  .hint { font-size: 11.5px; color: var(--ink-soft); line-height: 1.7; margin-top: 8px; }
+  .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
+  .notice-edit textarea { min-height: 70px; }
+  .secret-note { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #92400E; line-height: 1.7; margin-top: 10px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat { flex: 1; min-width: 140px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .stat .num { font-size: 24px; font-weight: 800; color: var(--blue); }
+  .stat .lbl { font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+  @media (max-width: 640px) { td, th { padding: 7px 5px; font-size: 12px; } .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">📘</div>
+  <div>
+    <h1>لوحة إدارة الاشتراكات</h1>
+    <div class="sub">تطبيق حساباتي — نسخة المالك</div>
+  </div>
+  <div class="conn" id="conn">غير متصل</div>
+</div>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" data-tab="devices">📱 الأجهزة والاشتراكات</button>
+    <button class="tab" data-tab="generate">🔑 توليد كود تفعيل</button>
+    <button class="tab" data-tab="notice">📢 رسالة للعملاء</button>
+    <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
+  </div>
+
+  <!-- ============ الأجهزة ============ -->
+  <div id="tab-devices">
+    <div class="stats">
+      <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">إجمالي الأجهزة</div></div>
+      <div class="stat"><div class="num" id="st-active">0</div><div class="lbl">اشتراكات نشطة</div></div>
+      <div class="stat"><div class="num" id="st-revoked">0</div><div class="lbl">ملغاة</div></div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📋</span> سجل الأجهزة</h2>
+      <div id="devices-table"></div>
+      <div class="hint">«إلغاء» يوقف اشتراك الجهاز عند مزامنته القادمة (يلزم اتصال العميل بالإنترنت لحظة فتح التطبيق). «كود تمديد» يفتح تبويب التوليد بمعرّف الجهاز جاهزاً.</div>
+    </div>
+  </div>
+
+  <!-- ============ توليد كود ============ -->
+  <div id="tab-generate" style="display:none">
+    <div class="card">
+      <h2><span class="ic">🔑</span> توليد كود تفعيل لجهاز عميل</h2>
+      <div class="row">
+        <div>
+          <label>معرّف الجهاز (من تطبيق العميل ← المزيد ← الترخيص والاشتراكات ← نسخ)</label>
+          <input id="gen-device" placeholder="مثال: LYYX2C4GK2XZAB" dir="ltr" style="text-align:left">
+        </div>
+        <div>
+          <label>اسم العميل (للسجل)</label>
+          <input id="gen-name" placeholder="مثال: بقالة النور — الكرادة">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>مدة الاشتراك</label>
+          <select id="gen-days">
+            <option value="30">شهر (30 يوماً)</option>
+            <option value="90">3 أشهر (90 يوماً)</option>
+            <option value="180">نصف سنة (180 يوماً)</option>
+            <option value="365" selected>سنة كاملة (365 يوماً)</option>
+            <option value="730">سنتان (730 يوماً)</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end">
+          <button id="gen-btn" style="width:100%">🔑 توليد الكود</button>
+        </div>
+      </div>
+      <div class="result-box" id="gen-result">
+        <div class="code" id="gen-code"></div>
+        <div class="meta" id="gen-meta"></div>
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:center">
+          <button class="ghost" id="gen-copy">📋 نسخ الكود</button>
+          <button id="gen-save">💾 حفظ في السجل</button>
+        </div>
+      </div>
+      <div class="hint">الكود يعمل على جهاز هذا المعرّف فقط. أرسله للعميل عبر واتساب ليُدخله في تطبيقه. لا يلزم اتصال العميل بالإنترنت للتفعيل.</div>
+    </div>
+  </div>
+
+  <!-- ============ رسالة المالك ============ -->
+  <div id="tab-notice" style="display:none">
+    <div class="card notice-edit">
+      <h2><span class="ic">📢</span> رسالة تظهر لكل العملاء</h2>
+      <textarea id="notice-text" placeholder="مثال: عرض تخفيض 20% على التجديد حتى نهاية الشهر — تواصل معنا على واتساب 0770xxxxxxx"></textarea>
+      <div style="margin-top:12px; display:flex; gap:8px">
+        <button id="notice-save">💾 حفظ الرسالة</button>
+        <button class="danger" id="notice-clear">🗑 حذف الرسالة</button>
+      </div>
+      <div class="hint">تظهر الرسالة في شاشة «الترخيص والاشتراكات» لدى كل المستخدمين عند مزامنتهم القادمة (تلقائياً عند فتح التطبيق مع إنترنت).</div>
+    </div>
+  </div>
+
+  <!-- ============ الإعدادات ============ -->
+  <div id="tab-settings" style="display:none">
+    <div class="card">
+      <h2><span class="ic">⚙️</span> إعدادات الاتصال (تبقى في متصفحك فقط)</h2>
+      <label>رمز الوصول الشخصي (GitHub PAT — صلاحية repo)</label>
+      <input id="set-token" type="password" placeholder="ghp_..." dir="ltr" style="text-align:left">
+      <label>سر توليد الأكواد (يجب أن يطابق سر التطبيق)</label>
+      <input id="set-secret" type="password" placeholder="Hisabi-Private-2026-OwnerKey" dir="ltr" style="text-align:left">
+      <label>مستودع السجل (عام — يخزن الأجهزة والحالات بلا أسرار)</label>
+      <input id="set-repo" placeholder="muayadahmed001-pixel/hisabi-licenses" dir="ltr" style="text-align:left">
+      <div style="margin-top:14px; display:flex; gap:8px">
+        <button id="set-save">💾 حفظ الإعدادات</button>
+        <button class="ghost" id="set-test">🔌 اختبار الاتصال</button>
+      </div>
+      <div class="secret-note">🔒 <b>ملاحظة أمان:</b> هذا الموقع لا يحتوي أي أسرار — الرمز والسر يُحفظان في متصفحك فقط (localStorage) ولا يرسلان إلا إلى GitHub مباشرة. لا تدخل هذه القيم من متصفح عام.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ==================== الحالة ====================
+const S = {
+  token: localStorage.getItem('h_token') || '',
+  secret: localStorage.getItem('h_secret') || '',
+  repo: localStorage.getItem('h_repo') || 'muayadahmed001-pixel/hisabi-licenses',
+  branch: 'main',
+  file: 'licenses.json',
+  registry: null,
+  sha: null,
+};
+
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ==================== التبويبات ====================
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['devices','generate','notice','settings'].forEach(t =>
+      $('tab-' + t).style.display = (t === btn.dataset.tab) ? '' : 'none');
+    if (btn.dataset.tab === 'devices') loadRegistry();
+  };
+});
+
+// ==================== GitHub API ====================
+async function gh(path, opts = {}) {
+  const r = await fetch('https://api.github.com' + path, {
+    ...opts,
+    headers: {
+      'Authorization': 'token ' + S.token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json',
+      ...(opts.headers || {}),
+    },
+  });
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error((body.message || r.statusText) + ' (' + r.status + ')');
+  }
+  return r.json();
+}
+
+async function testConn() {
+  try {
+    const u = await gh('/user');
+    const c = $('conn');
+    c.textContent = 'متصل: ' + u.login; c.className = 'conn ok';
+    return true;
+  } catch (e) {
+    const c = $('conn');
+    c.textContent = 'غير متصل'; c.className = 'conn bad';
+    return false;
+  }
+}
+
+async function loadRegistry() {
+  if (!S.token) { renderDevices(); return; }
+  try {
+    const meta = await gh(`/repos/${S.repo}/contents/${S.file}?ref=${S.branch}`);
+    S.sha = meta.sha;
+    S.registry = JSON.parse(atob(meta.content.replace(/\n/g, '')));
+    renderDevices();
+    $('notice-text').value = S.registry.notice || '';
+  } catch (e) {
+    S.registry = null; S.sha = null;
+    renderDevices();
+  }
+}
+
+async function saveRegistry(reg) {
+  reg.updated_at = new Date().toISOString();
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(reg, null, 2))));
+  const body = { message: 'تحديث سجل الاشتراكات من لوحة الإدارة', content, branch: S.branch };
+  if (S.sha) body.sha = S.sha;
+  const meta = await gh(`/repos/${S.repo}/contents/${S.file}`, { method: 'PUT', body: JSON.stringify(body) });
+  S.sha = meta.content.sha;
+  S.registry = reg;
+}
+
+function ensureRegistry() {
+  if (!S.registry) S.registry = { version: 1, updated_at: '', notice: '', devices: {} };
+  if (!S.registry.devices) S.registry.devices = {};
+  return S.registry;
+}
+
+// ==================== عرض الأجهزة ====================
+function renderDevices() {
+  const box = $('devices-table');
+  const reg = S.registry;
+  if (!reg || !Object.keys(reg.devices || {}).length) {
+    box.innerHTML = '<div class="empty">لا توجد أجهزة مسجلة بعد — ولّد أول كود من تبويب «توليد كود تفعيل» بعد حفظه في السجل.</div>';
+    $('st-total').textContent = '0'; $('st-active').textContent = '0'; $('st-revoked').textContent = '0';
+    return;
+  }
+  const entries = Object.entries(reg.devices);
+  const active = entries.filter(([,d]) => d.status !== 'revoked').length;
+  $('st-total').textContent = entries.length;
+  $('st-active').textContent = active;
+  $('st-revoked').textContent = entries.length - active;
+
+  let html = '<table><tr><th>العميل</th><th>معرّف الجهاز</th><th class="hide-sm">الحالة</th><th class="hide-sm">آخر تفعيل</th><th class="hide-sm">ينتهي تقريباً</th><th>إجراءات</th></tr>';
+  for (const [id, d] of entries) {
+    const revoked = d.status === 'revoked';
+    html += `<tr>
+      <td><b>${esc(d.name || 'بدون اسم')}</b>${d.note ? `<div class="hint" style="margin:0">${esc(d.note)}</div>` : ''}</td>
+      <td class="mono">${esc(id)}</td>
+      <td class="hide-sm"><span class="badge ${revoked ? 'revoked' : 'active'}">${revoked ? 'ملغى' : 'نشط'}</span></td>
+      <td class="hide-sm">${esc(d.activated_at || '—')}</td>
+      <td class="hide-sm">${esc(d.expires_hint || '—')}</td>
+      <td><div class="actions-cell">
+        <button class="small ghost" onclick="extendCode('${esc(id)}')">➕ كود تمديد</button>
+        ${revoked
+          ? `<button class="small" onclick="setStatus('${esc(id)}','active')">↩️ إعادة تفعيل</button>`
+          : `<button class="small danger" onclick="setStatus('${esc(id)}','revoked')">⛔ إلغاء</button>`}
+        <button class="small danger" onclick="removeDevice('${esc(id)}')">🗑</button>
+      </div></td>
+    </tr>`;
+  }
+  box.innerHTML = html + '</table>';
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+window.setStatus = async function (id, status) {
+  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
+  try {
+    const reg = ensureRegistry();
+    if (!reg.devices[id]) return toast('الجهاز غير موجود');
+    reg.devices[id].status = status;
+    reg.devices[id].history = reg.devices[id].history || [];
+    reg.devices[id].history.push((status === 'revoked' ? '⛔ إلغاء' : '↩️ إعادة تفعيل') + ' — ' + new Date().toLocaleDateString('ar'));
+    await saveRegistry(reg);
+    renderDevices();
+    toast(status === 'revoked' ? 'أُلغي الاشتراك — يسري عند مزامنة الجهاز' : 'أُعيد تفعيل الاشتراك');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+window.removeDevice = async function (id) {
+  if (!confirm('حذف هذا الجهاز من السجل نهائياً؟ (لن يوقف اشتراكه — لوقفه استخدم «إلغاء» أولاً)')) return;
+  try {
+    const reg = ensureRegistry();
+    delete reg.devices[id];
+    await saveRegistry(reg);
+    renderDevices();
+    toast('حُذف من السجل');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+window.extendCode = function (id) {
+  document.querySelector('.tab[data-tab="generate"]').click();
+  $('gen-device').value = id;
+  toast('أُدخل معرّف الجهاز — اختر المدة وولّد الكود');
+};
+
+// ==================== توليد الأكواد ====================
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+async function hmacCode(deviceId, days) {
+  const enc = new TextEncoder();
+  const input = days === 365 ? deviceId : deviceId + '|' + days;
+  const key = await crypto.subtle.importKey('raw', enc.encode(S.secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(input)));
+  let s = '';
+  for (let i = 0; i < 12; i++) s += ALPHABET[sig[i] % ALPHABET.length];
+  const base = s.slice(0,4) + '-' + s.slice(4,8) + '-' + s.slice(8,12);
+  return days === 365 ? base : base + '-' + String(days).padStart(4, '0');
+}
+
+$('gen-btn').onclick = async () => {
+  const id = $('gen-device').value.trim().toUpperCase();
+  if (!id) return toast('أدخل معرّف الجهاز أولاً');
+  if (!S.secret) { toast('أدخل سر توليد الأكواد من الإعدادات'); document.querySelector('.tab[data-tab="settings"]').click(); return; }
+  const days = parseInt($('gen-days').value, 10);
+  const code = await hmacCode(id, days);
+  $('gen-code').textContent = code;
+  $('gen-meta').textContent = `جهاز: ${id} • المدة: ${days} يوماً`;
+  $('gen-result').style.display = 'block';
+  $('gen-result').dataset.id = id;
+  $('gen-result').dataset.days = days;
+};
+
+$('gen-copy').onclick = () => {
+  navigator.clipboard.writeText($('gen-code').textContent).then(() => toast('نُسخ الكود ✓'));
+};
+
+$('gen-save').onclick = async () => {
+  if (!S.token) { toast('أدخل رمز الوصول من الإعدادات أولاً'); return; }
+  const id = $('gen-result').dataset.id;
+  const days = parseInt($('gen-result').dataset.days, 10);
+  const name = $('gen-name').value.trim();
+  const today = new Date();
+  const until = new Date(today.getTime() + days * 86400000);
+  const fmt = d => d.toISOString().slice(0, 10);
+  try {
+    const reg = ensureRegistry();
+    const d = reg.devices[id] || {};
+    d.name = name || d.name || '';
+    d.note = d.note || '';
+    d.status = 'active';
+    d.activated_at = fmt(today);
+    d.expires_hint = fmt(until);
+    d.history = d.history || [];
+    d.history.push(`+${days} يوم — كود ${today.toLocaleDateString('ar')}`);
+    reg.devices[id] = d;
+    await saveRegistry(reg);
+    toast('حُفظ في السجل ✓');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+// ==================== رسالة المالك ====================
+$('notice-save').onclick = async () => {
+  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
+  try {
+    const reg = ensureRegistry();
+    reg.notice = $('notice-text').value.trim();
+    await saveRegistry(reg);
+    toast('حُفظت الرسالة — ستظهر للعملاء عند مزامنتهم');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+$('notice-clear').onclick = async () => {
+  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
+  try {
+    const reg = ensureRegistry();
+    reg.notice = '';
+    $('notice-text').value = '';
+    await saveRegistry(reg);
+    toast('حُذفت الرسالة');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+// ==================== الإعدادات ====================
+$('set-save').onclick = () => {
+  S.token = $('set-token').value.trim();
+  S.secret = $('set-secret').value.trim();
+  S.repo = $('set-repo').value.trim() || 'muayadahmed001-pixel/hisabi-licenses';
+  localStorage.setItem('h_token', S.token);
+  localStorage.setItem('h_secret', S.secret);
+  localStorage.setItem('h_repo', S.repo);
+  toast('حُفظت الإعدادات في متصفحك ✓');
+  testConn().then(ok => ok && loadRegistry());
+};
+$('set-test').onclick = async () => {
+  S.token = $('set-token').value.trim() || S.token;
+  const ok = await testConn();
+  toast(ok ? 'الاتصال يعمل ✓' : 'تعذر الاتصال — تحقق من الرمز');
+};
+
+// ==================== الإقلاع ====================
+$('set-token').value = S.token;
+$('set-secret').value = S.secret;
+$('set-repo').value = S.repo;
+if (S.token) { testConn(); loadRegistry(); }
+</script>
+</body>
+</html>
