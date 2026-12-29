@@ -239,7 +239,9 @@ async function loadRegistry() {
   try {
     const meta = await gh(`/repos/${S.repo}/contents/${S.file}?ref=${S.branch}`);
     S.sha = meta.sha;
-    S.registry = JSON.parse(atob(meta.content.replace(/\n/g, '')));
+    // فك base64 → بايتات → UTF-8 (atob المباشر يفسد العربية)
+    const bytes = Uint8Array.from(atob(meta.content.replace(/\n/g, '')), c => c.charCodeAt(0));
+    S.registry = JSON.parse(new TextDecoder().decode(bytes));
     renderDevices();
     $('notice-text').value = S.registry.notice || '';
   } catch (e) {
