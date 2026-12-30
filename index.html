@@ -39,8 +39,9 @@
   button.small { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .result-box { margin-top: 14px; background: var(--blue-light); border: 1px dashed var(--blue); border-radius: 14px; padding: 16px; text-align: center; display: none; }
-  .result-box .code { font-size: 26px; font-weight: 800; letter-spacing: 3px; color: var(--blue); font-family: "Consolas", monospace; direction: ltr; }
+  .result-box .code { font-size: 22px; font-weight: 800; letter-spacing: 2px; color: var(--blue); font-family: "Consolas", monospace; direction: ltr; word-break: break-all; }
   .result-box .meta { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+  .warn-once { background: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; font-size: 11.5px; border-radius: 8px; padding: 7px 10px; margin-top: 10px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: right; padding: 10px 8px; background: var(--blue); color: #fff; font-size: 12px; white-space: nowrap; }
   th:first-child { border-radius: 0 10px 0 0; } th:last-child { border-radius: 10px 0 0 0; }
@@ -50,18 +51,19 @@
   .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
   .badge.active { background: #DCFCE7; color: var(--green); }
   .badge.revoked { background: #FEE2E2; color: var(--red); }
-  .badge.trial { background: #FEF3C7; color: var(--amber); }
   .empty { text-align: center; color: var(--ink-soft); padding: 30px; font-size: 13px; }
   .toast { position: fixed; bottom: 20px; right: 50%; transform: translateX(50%); background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 13.5px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
   .toast.show { opacity: 1; }
   .hint { font-size: 11.5px; color: var(--ink-soft); line-height: 1.7; margin-top: 8px; }
-  .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
-  .notice-edit textarea { min-height: 70px; }
   .secret-note { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #92400E; line-height: 1.7; margin-top: 10px; }
   .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
   .stat { flex: 1; min-width: 140px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
   .stat .num { font-size: 24px; font-weight: 800; color: var(--blue); }
   .stat .lbl { font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+  .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
+  details.adv { margin-top: 14px; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; }
+  details.adv summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--ink-soft); }
+  details.adv[open] summary { margin-bottom: 10px; }
   @media (max-width: 640px) { td, th { padding: 7px 5px; font-size: 12px; } .hide-sm { display: none; } }
 </style>
 </head>
@@ -71,48 +73,28 @@
   <div class="logo">📘</div>
   <div>
     <h1>لوحة إدارة الاشتراكات</h1>
-    <div class="sub">تطبيق حساباتي — نسخة المالك</div>
+    <div class="sub">تطبيق حساباتي</div>
   </div>
   <div class="conn" id="conn">غير متصل</div>
 </div>
 
 <div class="wrap">
   <div class="tabs">
-    <button class="tab active" data-tab="devices">📱 الأجهزة والاشتراكات</button>
-    <button class="tab" data-tab="generate">🔑 توليد كود تفعيل</button>
+    <button class="tab active" data-tab="create">🔑 إنشاء اشتراك</button>
+    <button class="tab" data-tab="list">📋 الاشتراكات</button>
     <button class="tab" data-tab="notice">📢 رسالة للعملاء</button>
     <button class="tab" data-tab="settings">⚙️ الإعدادات</button>
   </div>
 
-  <!-- ============ الأجهزة ============ -->
-  <div id="tab-devices">
-    <div class="stats">
-      <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">إجمالي الأجهزة</div></div>
-      <div class="stat"><div class="num" id="st-active">0</div><div class="lbl">اشتراكات نشطة</div></div>
-      <div class="stat"><div class="num" id="st-revoked">0</div><div class="lbl">ملغاة</div></div>
-    </div>
+  <!-- ============ إنشاء اشتراك ============ -->
+  <div id="tab-create">
     <div class="card">
-      <h2><span class="ic">📋</span> سجل الأجهزة</h2>
-      <div id="devices-table"></div>
-      <div class="hint">«إلغاء» يوقف اشتراك الجهاز عند مزامنته القادمة (يلزم اتصال العميل بالإنترنت لحظة فتح التطبيق). «كود تمديد» يفتح تبويب التوليد بمعرّف الجهاز جاهزاً.</div>
-    </div>
-  </div>
-
-  <!-- ============ توليد كود ============ -->
-  <div id="tab-generate" style="display:none">
-    <div class="card">
-      <h2><span class="ic">🔑</span> توليد كود تفعيل لجهاز عميل</h2>
+      <h2><span class="ic">🔑</span> مفتاح اشتراك جديد (بلا معرّف جهاز)</h2>
       <div class="row">
-        <div>
-          <label>معرّف الجهاز (من تطبيق العميل ← المزيد ← الترخيص والاشتراكات ← نسخ)</label>
-          <input id="gen-device" placeholder="مثال: LYYX2C4GK2XZAB" dir="ltr" style="text-align:left">
-        </div>
         <div>
           <label>اسم العميل (للسجل)</label>
           <input id="gen-name" placeholder="مثال: بقالة النور — الكرادة">
         </div>
-      </div>
-      <div class="row">
         <div>
           <label>مدة الاشتراك</label>
           <select id="gen-days">
@@ -124,31 +106,86 @@
           </select>
         </div>
         <div style="display:flex; align-items:flex-end">
-          <button id="gen-btn" style="width:100%">🔑 توليد الكود</button>
+          <button id="gen-btn" style="width:100%">🔑 إنشاء المفتاح</button>
         </div>
       </div>
       <div class="result-box" id="gen-result">
         <div class="code" id="gen-code"></div>
         <div class="meta" id="gen-meta"></div>
+        <div class="warn-once">⚠️ انسخ المفتاح الآن — <b>لن يظهر مرة أخرى</b> بعد الحفظ أو مغادرة الصفحة (يُخزن في السجل كبصمة مشفرة فقط).</div>
         <div style="margin-top:12px; display:flex; gap:8px; justify-content:center">
-          <button class="ghost" id="gen-copy">📋 نسخ الكود</button>
+          <button class="ghost" id="gen-copy">📋 نسخ المفتاح</button>
           <button id="gen-save">💾 حفظ في السجل</button>
         </div>
       </div>
-      <div class="hint">الكود يعمل على جهاز هذا المعرّف فقط. أرسله للعميل عبر واتساب ليُدخله في تطبيقه. لا يلزم اتصال العميل بالإنترنت للتفعيل.</div>
+      <div class="hint">أرسل المفتاح للعميل عبر واتساب — يُدخله في تطبيقه (الاشتراك ← تفعيل) ويحتاج إنترنت مرة واحدة فقط. لا يحتاج العميل إرسال معرّف جهازه.</div>
     </div>
+
+    <details class="adv">
+      <summary>🛠️ خيار متقدم: كود مرتبط بجهاز محدد (أكثر أماناً — يتطلب معرّف الجهاز)</summary>
+      <div class="card" style="margin:0">
+        <div class="row">
+          <div>
+            <label>معرّف الجهاز (من تطبيق العميل ← الاشتراك ← نسخ)</label>
+            <input id="gdev-id" placeholder="مثال: LYYX2C4GK2XZAB" dir="ltr" style="text-align:left">
+          </div>
+          <div>
+            <label>المدة</label>
+            <select id="gdev-days">
+              <option value="30">شهر (30 يوماً)</option>
+              <option value="90">3 أشهر (90 يوماً)</option>
+              <option value="180">نصف سنة (180 يوماً)</option>
+              <option value="365" selected>سنة كاملة (365 يوماً)</option>
+              <option value="730">سنتان (730 يوماً)</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end">
+            <button id="gdev-btn" style="width:100%">🛠️ توليد كود الجهاز</button>
+          </div>
+        </div>
+        <div class="result-box" id="gdev-result">
+          <div class="code" id="gdev-code"></div>
+          <div class="meta" id="gdev-meta"></div>
+          <div style="margin-top:12px; display:flex; gap:8px; justify-content:center">
+            <button class="ghost" id="gdev-copy">📋 نسخ</button>
+            <button id="gdev-save">💾 حفظ في السجل</button>
+          </div>
+        </div>
+        <div class="hint">الكود يعمل على هذا الجهاز فقط حتى بلا إنترنت، ولا يمكن نقله لجهاز آخر.</div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ============ الاشتراكات ============ -->
+  <div id="tab-list" style="display:none">
+    <div class="stats">
+      <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">إجمالي الاشتراكات</div></div>
+      <div class="stat"><div class="num" id="st-active">0</div><div class="lbl">نشطة</div></div>
+      <div class="stat"><div class="num" id="st-revoked">0</div><div class="lbl">موقوفة</div></div>
+    </div>
+    <div class="card">
+      <h2><span class="ic">📋</span> مفاتيح الاشتراك</h2>
+      <div id="licenses-table"></div>
+      <div class="hint">«إيقاف» يلغي الاشتراك عند مزامنة العميل القادمة (فتح التطبيق). «تمديد» يفتح تبويب الإنشاء باسم العميل جاهزاً.</div>
+    </div>
+    <details class="adv">
+      <summary>🛠️ أكواد مرتبطة بالأجهزة (الخيار المتقدم)</summary>
+      <div class="card" style="margin:0">
+        <div id="devices-table"></div>
+      </div>
+    </details>
   </div>
 
   <!-- ============ رسالة المالك ============ -->
   <div id="tab-notice" style="display:none">
-    <div class="card notice-edit">
+    <div class="card">
       <h2><span class="ic">📢</span> رسالة تظهر لكل العملاء</h2>
-      <textarea id="notice-text" placeholder="مثال: عرض تخفيض 20% على التجديد حتى نهاية الشهر — تواصل معنا على واتساب 0770xxxxxxx"></textarea>
+      <textarea id="notice-text" placeholder="مثال: عرض تخفيض 20% على التجديد حتى نهاية الشهر — تواصل معنا على واتساب 0770xxxxxxx" style="min-height:70px"></textarea>
       <div style="margin-top:12px; display:flex; gap:8px">
         <button id="notice-save">💾 حفظ الرسالة</button>
         <button class="danger" id="notice-clear">🗑 حذف الرسالة</button>
       </div>
-      <div class="hint">تظهر الرسالة في شاشة «الترخيص والاشتراكات» لدى كل المستخدمين عند مزامنتهم القادمة (تلقائياً عند فتح التطبيق مع إنترنت).</div>
+      <div class="hint">تظهر في شاشة «الاشتراك» لدى كل المستخدمين عند مزامنتهم (تلقائياً عند فتح التطبيق مع إنترنت).</div>
     </div>
   </div>
 
@@ -158,15 +195,15 @@
       <h2><span class="ic">⚙️</span> إعدادات الاتصال (تبقى في متصفحك فقط)</h2>
       <label>رمز الوصول الشخصي (GitHub PAT — صلاحية repo)</label>
       <input id="set-token" type="password" placeholder="ghp_..." dir="ltr" style="text-align:left">
-      <label>سر توليد الأكواد (يجب أن يطابق سر التطبيق)</label>
+      <label>سر التوليد (يجب أن يطابق سر التطبيق)</label>
       <input id="set-secret" type="password" placeholder="Hisabi-Private-2026-OwnerKey" dir="ltr" style="text-align:left">
-      <label>مستودع السجل (عام — يخزن الأجهزة والحالات بلا أسرار)</label>
+      <label>مستودع السجل (عام — يخزن بصمات مشفرة وحالات بلا أسرار)</label>
       <input id="set-repo" placeholder="muayadahmed001-pixel/hisabi-licenses" dir="ltr" style="text-align:left">
       <div style="margin-top:14px; display:flex; gap:8px">
         <button id="set-save">💾 حفظ الإعدادات</button>
         <button class="ghost" id="set-test">🔌 اختبار الاتصال</button>
       </div>
-      <div class="secret-note">🔒 <b>ملاحظة أمان:</b> هذا الموقع لا يحتوي أي أسرار — الرمز والسر يُحفظان في متصفحك فقط (localStorage) ولا يرسلان إلا إلى GitHub مباشرة. لا تدخل هذه القيم من متصفح عام.</div>
+      <div class="secret-note">🔒 <b>الأمان:</b> هذا الموقع لا يحتوي أي أسرار — الرمز والسر يُحفظان في متصفحك فقط (localStorage). مفاتيح الاشتراك تُخزن في السجل <b> كبصمة SHA-256 مشفرة</b> — لا يمكن استخراج المفتاح منها. لا تدخل هذه القيم من متصفح عام.</div>
     </div>
   </div>
 </div>
@@ -184,22 +221,26 @@ const S = {
   file: 'licenses.json',
   registry: null,
   sha: null,
+  lastKey: null, // آخر مفتاح مولّد غير محفوظ {key, name, days, hash}
+  lastDev: null,
 };
 
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const $ = id => document.getElementById(id);
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2600);
+  setTimeout(() => t.classList.remove('show'), 2800);
 }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // ==================== التبويبات ====================
 document.querySelectorAll('.tab').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['devices','generate','notice','settings'].forEach(t =>
+    ['create','list','notice','settings'].forEach(t =>
       $('tab-' + t).style.display = (t === btn.dataset.tab) ? '' : 'none');
-    if (btn.dataset.tab === 'devices') loadRegistry();
+    if (btn.dataset.tab === 'list') loadRegistry();
   };
 });
 
@@ -235,18 +276,18 @@ async function testConn() {
 }
 
 async function loadRegistry() {
-  if (!S.token) { renderDevices(); return; }
+  if (!S.token) { renderAll(); return; }
   try {
     const meta = await gh(`/repos/${S.repo}/contents/${S.file}?ref=${S.branch}`);
     S.sha = meta.sha;
     // فك base64 → بايتات → UTF-8 (atob المباشر يفسد العربية)
     const bytes = Uint8Array.from(atob(meta.content.replace(/\n/g, '')), c => c.charCodeAt(0));
     S.registry = JSON.parse(new TextDecoder().decode(bytes));
-    renderDevices();
+    renderAll();
     $('notice-text').value = S.registry.notice || '';
   } catch (e) {
     S.registry = null; S.sha = null;
-    renderDevices();
+    renderAll();
   }
 }
 
@@ -261,82 +302,28 @@ async function saveRegistry(reg) {
 }
 
 function ensureRegistry() {
-  if (!S.registry) S.registry = { version: 1, updated_at: '', notice: '', devices: {} };
+  if (!S.registry) S.registry = { version: 2, updated_at: '', notice: '', licenses: {}, devices: {} };
+  if (!S.registry.licenses) S.registry.licenses = {};
   if (!S.registry.devices) S.registry.devices = {};
   return S.registry;
 }
 
-// ==================== عرض الأجهزة ====================
-function renderDevices() {
-  const box = $('devices-table');
-  const reg = S.registry;
-  if (!reg || !Object.keys(reg.devices || {}).length) {
-    box.innerHTML = '<div class="empty">لا توجد أجهزة مسجلة بعد — ولّد أول كود من تبويب «توليد كود تفعيل» بعد حفظه في السجل.</div>';
-    $('st-total').textContent = '0'; $('st-active').textContent = '0'; $('st-revoked').textContent = '0';
-    return;
-  }
-  const entries = Object.entries(reg.devices);
-  const active = entries.filter(([,d]) => d.status !== 'revoked').length;
-  $('st-total').textContent = entries.length;
-  $('st-active').textContent = active;
-  $('st-revoked').textContent = entries.length - active;
+// ==================== التشفير (مطابق لتطبيق Flutter) ====================
+function normalizeKey(s) { return s.toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
-  let html = '<table><tr><th>العميل</th><th>معرّف الجهاز</th><th class="hide-sm">الحالة</th><th class="hide-sm">آخر تفعيل</th><th class="hide-sm">ينتهي تقريباً</th><th>إجراءات</th></tr>';
-  for (const [id, d] of entries) {
-    const revoked = d.status === 'revoked';
-    html += `<tr>
-      <td><b>${esc(d.name || 'بدون اسم')}</b>${d.note ? `<div class="hint" style="margin:0">${esc(d.note)}</div>` : ''}</td>
-      <td class="mono">${esc(id)}</td>
-      <td class="hide-sm"><span class="badge ${revoked ? 'revoked' : 'active'}">${revoked ? 'ملغى' : 'نشط'}</span></td>
-      <td class="hide-sm">${esc(d.activated_at || '—')}</td>
-      <td class="hide-sm">${esc(d.expires_hint || '—')}</td>
-      <td><div class="actions-cell">
-        <button class="small ghost" onclick="extendCode('${esc(id)}')">➕ كود تمديد</button>
-        ${revoked
-          ? `<button class="small" onclick="setStatus('${esc(id)}','active')">↩️ إعادة تفعيل</button>`
-          : `<button class="small danger" onclick="setStatus('${esc(id)}','revoked')">⛔ إلغاء</button>`}
-        <button class="small danger" onclick="removeDevice('${esc(id)}')">🗑</button>
-      </div></td>
-    </tr>`;
-  }
-  box.innerHTML = html + '</table>';
+async function keyHash(normalized) {
+  const enc = new TextEncoder();
+  const data = enc.encode(S.secret + '|' + normalized);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+  return [...digest].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-window.setStatus = async function (id, status) {
-  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
-  try {
-    const reg = ensureRegistry();
-    if (!reg.devices[id]) return toast('الجهاز غير موجود');
-    reg.devices[id].status = status;
-    reg.devices[id].history = reg.devices[id].history || [];
-    reg.devices[id].history.push((status === 'revoked' ? '⛔ إلغاء' : '↩️ إعادة تفعيل') + ' — ' + new Date().toLocaleDateString('ar'));
-    await saveRegistry(reg);
-    renderDevices();
-    toast(status === 'revoked' ? 'أُلغي الاشتراك — يسري عند مزامنة الجهاز' : 'أُعيد تفعيل الاشتراك');
-  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
-};
-
-window.removeDevice = async function (id) {
-  if (!confirm('حذف هذا الجهاز من السجل نهائياً؟ (لن يوقف اشتراكه — لوقفه استخدم «إلغاء» أولاً)')) return;
-  try {
-    const reg = ensureRegistry();
-    delete reg.devices[id];
-    await saveRegistry(reg);
-    renderDevices();
-    toast('حُذف من السجل');
-  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
-};
-
-window.extendCode = function (id) {
-  document.querySelector('.tab[data-tab="generate"]').click();
-  $('gen-device').value = id;
-  toast('أُدخل معرّف الجهاز — اختر المدة وولّد الكود');
-};
-
-// ==================== توليد الأكواد ====================
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function randomKey() {
+  const rnd = new Uint32Array(20);
+  crypto.getRandomValues(rnd);
+  const s = [...rnd].map(n => ALPHABET[n % ALPHABET.length]).join('');
+  return s.slice(0,5) + '-' + s.slice(5,10) + '-' + s.slice(10,15) + '-' + s.slice(15,20);
+}
 
 async function hmacCode(deviceId, days) {
   const enc = new TextEncoder();
@@ -349,44 +336,206 @@ async function hmacCode(deviceId, days) {
   return days === 365 ? base : base + '-' + String(days).padStart(4, '0');
 }
 
+// ==================== إنشاء مفتاح اشتراك ====================
 $('gen-btn').onclick = async () => {
-  const id = $('gen-device').value.trim().toUpperCase();
-  if (!id) return toast('أدخل معرّف الجهاز أولاً');
-  if (!S.secret) { toast('أدخل سر توليد الأكواد من الإعدادات'); document.querySelector('.tab[data-tab="settings"]').click(); return; }
+  if (!S.secret) { toast('أدخل سر التوليد من الإعدادات أولاً'); document.querySelector('.tab[data-tab="settings"]').click(); return; }
+  const name = $('gen-name').value.trim();
   const days = parseInt($('gen-days').value, 10);
-  const code = await hmacCode(id, days);
-  $('gen-code').textContent = code;
-  $('gen-meta').textContent = `جهاز: ${id} • المدة: ${days} يوماً`;
+  const key = randomKey();
+  const hash = await keyHash(normalizeKey(key));
+  S.lastKey = { key, hash, name, days };
+  $('gen-code').textContent = key;
+  $('gen-meta').textContent = (name ? name + ' • ' : '') + days + ' يوماً';
   $('gen-result').style.display = 'block';
-  $('gen-result').dataset.id = id;
-  $('gen-result').dataset.days = days;
 };
 
 $('gen-copy').onclick = () => {
-  navigator.clipboard.writeText($('gen-code').textContent).then(() => toast('نُسخ الكود ✓'));
+  navigator.clipboard.writeText($('gen-code').textContent).then(() => toast('نُسخ المفتاح ✓ — أرسله للعميل'));
 };
 
 $('gen-save').onclick = async () => {
+  if (!S.lastKey) return;
   if (!S.token) { toast('أدخل رمز الوصول من الإعدادات أولاً'); return; }
-  const id = $('gen-result').dataset.id;
-  const days = parseInt($('gen-result').dataset.days, 10);
-  const name = $('gen-name').value.trim();
+  const { key, hash, name, days } = S.lastKey;
   const today = new Date();
   const until = new Date(today.getTime() + days * 86400000);
   const fmt = d => d.toISOString().slice(0, 10);
   try {
     const reg = ensureRegistry();
-    const d = reg.devices[id] || {};
+    const e = reg.licenses[hash] || { history: [] };
+    e.name = name || e.name || 'بدون اسم';
+    e.key_hint = key.slice(0, 5) + '…';
+    e.days = days;
+    e.status = 'active';
+    e.created_at = fmt(today);
+    e.expires_ms = until.getTime();
+    e.expires_hint = fmt(until);
+    e.history = e.history || [];
+    e.history.push(`إنشاء +${days} يوم — ${today.toLocaleDateString('ar')}`);
+    reg.licenses[hash] = e;
+    await saveRegistry(reg);
+    toast('حُفظ الاشتراك في السجل ✓ — انسخ المفتاح الآن!');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+// ==================== كود جهاز (متقدم) ====================
+$('gdev-btn').onclick = async () => {
+  const id = $('gdev-id').value.trim().toUpperCase();
+  if (!id) return toast('أدخل معرّف الجهاز أولاً');
+  if (!S.secret) { toast('أدخل سر التوليد من الإعدادات أولاً'); document.querySelector('.tab[data-tab="settings"]').click(); return; }
+  const days = parseInt($('gdev-days').value, 10);
+  const code = await hmacCode(id, days);
+  S.lastDev = { id, days, name: $('gen-name').value.trim() };
+  $('gdev-code').textContent = code;
+  $('gdev-meta').textContent = `جهاز: ${id} • ${days} يوماً`;
+  $('gdev-result').style.display = 'block';
+};
+
+$('gdev-copy').onclick = () => {
+  navigator.clipboard.writeText($('gdev-code').textContent).then(() => toast('نُسخ الكود ✓'));
+};
+
+$('gdev-save').onclick = async () => {
+  if (!S.lastDev) return;
+  if (!S.token) { toast('أدخل رمز الوصول من الإعدادات أولاً'); return; }
+  const { id, days, name } = S.lastDev;
+  const today = new Date();
+  const until = new Date(today.getTime() + days * 86400000);
+  const fmt = d => d.toISOString().slice(0, 10);
+  try {
+    const reg = ensureRegistry();
+    const d = reg.devices[id] || { history: [] };
     d.name = name || d.name || '';
-    d.note = d.note || '';
     d.status = 'active';
     d.activated_at = fmt(today);
     d.expires_hint = fmt(until);
     d.history = d.history || [];
-    d.history.push(`+${days} يوم — كود ${today.toLocaleDateString('ar')}`);
+    d.history.push(`+${days} يوم — ${today.toLocaleDateString('ar')}`);
     reg.devices[id] = d;
     await saveRegistry(reg);
     toast('حُفظ في السجل ✓');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+// ==================== العرض ====================
+function renderAll() { renderLicenses(); renderDevices(); renderStats(); }
+
+function renderStats() {
+  const lic = Object.entries(S.registry?.licenses || {});
+  const active = lic.filter(([,e]) => e.status !== 'revoked').length;
+  $('st-total').textContent = lic.length;
+  $('st-active').textContent = active;
+  $('st-revoked').textContent = lic.length - active;
+}
+
+function renderLicenses() {
+  const box = $('licenses-table');
+  const entries = Object.entries(S.registry?.licenses || {});
+  if (!entries.length) {
+    box.innerHTML = '<div class="empty">لا توجد اشتراكات بعد — أنشئ أول مفتاح من تبويب «إنشاء اشتراك».</div>';
+    return;
+  }
+  let html = '<table><tr><th>العميل</th><th>المفتاح</th><th class="hide-sm">الحالة</th><th class="hide-sm">أُنشئ</th><th class="hide-sm">ينتهي</th><th>إجراءات</th></tr>';
+  for (const [hash, e] of entries) {
+    const revoked = e.status === 'revoked';
+    html += `<tr>
+      <td><b>${esc(e.name || 'بدون اسم')}</b></td>
+      <td class="mono">${esc(e.key_hint || hash.slice(0, 8) + '…')}</td>
+      <td class="hide-sm"><span class="badge ${revoked ? 'revoked' : 'active'}">${revoked ? 'موقوف' : 'نشط'}</span></td>
+      <td class="hide-sm">${esc(e.created_at || '—')}</td>
+      <td class="hide-sm">${esc(e.expires_hint || '—')}</td>
+      <td><div class="actions-cell">
+        <button class="small ghost" onclick="extendLic('${esc(hash)}', '${esc(e.name || '')}')">➕ تمديد</button>
+        ${revoked
+          ? `<button class="small" onclick="setLicStatus('${esc(hash)}','active')">↩️ إعادة تفعيل</button>`
+          : `<button class="small danger" onclick="setLicStatus('${esc(hash)}','revoked')">⛔ إيقاف</button>`}
+        <button class="small danger" onclick="removeLic('${esc(hash)}')">🗑</button>
+      </div></td>
+    </tr>`;
+  }
+  box.innerHTML = html + '</table>';
+}
+
+function renderDevices() {
+  const box = $('devices-table');
+  const entries = Object.entries(S.registry?.devices || {});
+  if (!entries.length) {
+    box.innerHTML = '<div class="empty">لا توجد أكواد أجهزة مسجلة.</div>';
+    return;
+  }
+  let html = '<table><tr><th>العميل</th><th>معرّف الجهاز</th><th class="hide-sm">الحالة</th><th class="hide-sm">ينتهي تقريباً</th><th>إجراءات</th></tr>';
+  for (const [id, d] of entries) {
+    const revoked = d.status === 'revoked';
+    html += `<tr>
+      <td><b>${esc(d.name || 'بدون اسم')}</b></td>
+      <td class="mono">${esc(id)}</td>
+      <td class="hide-sm"><span class="badge ${revoked ? 'revoked' : 'active'}">${revoked ? 'موقوف' : 'نشط'}</span></td>
+      <td class="hide-sm">${esc(d.expires_hint || '—')}</td>
+      <td><div class="actions-cell">
+        ${revoked
+          ? `<button class="small" onclick="setDevStatus('${esc(id)}','active')">↩️ إعادة تفعيل</button>`
+          : `<button class="small danger" onclick="setDevStatus('${esc(id)}','revoked')">⛔ إيقاف</button>`}
+        <button class="small danger" onclick="removeDev('${esc(id)}')">🗑</button>
+      </div></td>
+    </tr>`;
+  }
+  box.innerHTML = html + '</table>';
+}
+
+window.setLicStatus = async function (hash, status) {
+  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
+  try {
+    const reg = ensureRegistry();
+    const e = reg.licenses[hash];
+    if (!e) return toast('الاشتراك غير موجود');
+    e.status = status;
+    e.history = e.history || [];
+    e.history.push((status === 'revoked' ? '⛔ إيقاف' : '↩️ إعادة تفعيل') + ' — ' + new Date().toLocaleDateString('ar'));
+    await saveRegistry(reg);
+    renderAll();
+    toast(status === 'revoked' ? 'أُوقف الاشتراك — يسري عند مزامنة العميل' : 'أُعيد تفعيل الاشتراك');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+window.removeLic = async function (hash) {
+  if (!confirm('حذف هذا الاشتراك من السجل نهائياً؟ (لوقفه استخدم «إيقاف» أولاً — الحذف وحده لا يوقفه)')) return;
+  try {
+    const reg = ensureRegistry();
+    delete reg.licenses[hash];
+    await saveRegistry(reg);
+    renderAll();
+    toast('حُذف من السجل');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+window.extendLic = function (hash, name) {
+  document.querySelector('.tab[data-tab="create"]').click();
+  $('gen-name').value = name;
+  toast('أُدخل اسم العميل — اختر المدة وأنشئ مفتاح التمديد');
+};
+
+window.setDevStatus = async function (id, status) {
+  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
+  try {
+    const reg = ensureRegistry();
+    if (!reg.devices[id]) return toast('الجهاز غير موجود');
+    reg.devices[id].status = status;
+    reg.devices[id].history = reg.devices[id].history || [];
+    reg.devices[id].history.push((status === 'revoked' ? '⛔ إيقاف' : '↩️ إعادة تفعيل') + ' — ' + new Date().toLocaleDateString('ar'));
+    await saveRegistry(reg);
+    renderAll();
+    toast(status === 'revoked' ? 'أُوقف الجهاز — يسري عند مزامنته' : 'أُعيد تفعيل الجهاز');
+  } catch (e) { toast('تعذر الحفظ: ' + e.message); }
+};
+
+window.removeDev = async function (id) {
+  if (!confirm('حذف هذا الجهاز من السجل نهائياً؟')) return;
+  try {
+    const reg = ensureRegistry();
+    delete reg.devices[id];
+    await saveRegistry(reg);
+    renderAll();
+    toast('حُذف من السجل');
   } catch (e) { toast('تعذر الحفظ: ' + e.message); }
 };
 
@@ -432,7 +581,7 @@ $('set-test').onclick = async () => {
 $('set-token').value = S.token;
 $('set-secret').value = S.secret;
 $('set-repo').value = S.repo;
-if (S.token) { testConn(); loadRegistry(); }
+if (S.token) { testConn(); }
 </script>
 </body>
 </html>
