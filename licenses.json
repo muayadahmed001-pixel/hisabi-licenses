@@ -1,7 +1,20 @@
 {
   "version": 2,
-  "updated_at": "2026-12-30T00:00:00Z",
+  "updated_at": "2026-12-30T01:24:08.877Z",
   "notice": "",
-  "licenses": {},
+  "licenses": {
+    "3ef24e9d6ff1460e0814e16373a7c49eea3b21b1f02892047aede652aa17f13f": {
+      "history": [
+        "إنشاء +365 يوم — 30‏/12‏/2026"
+      ],
+      "name": "بقالة النور",
+      "key_hint": "JFXNG…",
+      "days": 365,
+      "status": "active",
+      "created_at": "2026-12-30",
+      "expires_ms": 1830129848808,
+      "expires_hint": "2027-12-30"
+    }
+  },
   "devices": {}
 }
