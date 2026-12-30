@@ -1,7 +1,20 @@
 {
   "version": 2,
-  "updated_at": "2026-12-30T00:00:00Z",
+  "updated_at": "2026-12-30T00:35:36.661Z",
   "notice": "",
-  "licenses": {},
+  "licenses": {
+    "7228d515e95d1093c40cab3ee6e6078134d5a70100a48ab2a2bad56275a61030": {
+      "history": [
+        "إنشاء +90 يوم — 30‏/12‏/2026"
+      ],
+      "name": "بقالة النور — الكرادة",
+      "key_hint": "8EQ4N…",
+      "days": 90,
+      "status": "active",
+      "created_at": "2026-12-30",
+      "expires_ms": 1806366936661,
+      "expires_hint": "2027-03-30"
+    }
+  },
   "devices": {}
 }
