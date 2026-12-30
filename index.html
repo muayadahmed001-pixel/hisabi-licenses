@@ -291,6 +291,14 @@ async function loadRegistry() {
   }
 }
 
+/// تحميل السجل من GitHub قبل أي حفظ — يضمن sha صحيحاً وعدم الكتابة فوق
+/// اشتراكات موجودة (لوحة المالك هي الكاتب الوحيد).
+async function refreshBeforeSave() {
+  if (!S.token) throw new Error('أدخل رمز الوصول من الإعدادات أولاً');
+  await loadRegistry();
+  if (!S.registry) throw new Error('تعذر قراءة السجل من GitHub — تحقق من الرمز والمستودع');
+}
+
 async function saveRegistry(reg) {
   reg.updated_at = new Date().toISOString();
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(reg, null, 2))));
@@ -355,8 +363,8 @@ $('gen-copy').onclick = () => {
 
 $('gen-save').onclick = async () => {
   if (!S.lastKey) return;
-  if (!S.token) { toast('أدخل رمز الوصول من الإعدادات أولاً'); return; }
   const { key, hash, name, days } = S.lastKey;
+  try { await refreshBeforeSave(); } catch (e) { return toast(e.message); }
   const today = new Date();
   const until = new Date(today.getTime() + days * 86400000);
   const fmt = d => d.toISOString().slice(0, 10);
@@ -397,8 +405,8 @@ $('gdev-copy').onclick = () => {
 
 $('gdev-save').onclick = async () => {
   if (!S.lastDev) return;
-  if (!S.token) { toast('أدخل رمز الوصول من الإعدادات أولاً'); return; }
   const { id, days, name } = S.lastDev;
+  try { await refreshBeforeSave(); } catch (e) { return toast(e.message); }
   const today = new Date();
   const until = new Date(today.getTime() + days * 86400000);
   const fmt = d => d.toISOString().slice(0, 10);
@@ -483,8 +491,8 @@ function renderDevices() {
 }
 
 window.setLicStatus = async function (hash, status) {
-  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
   try {
+    await refreshBeforeSave();
     const reg = ensureRegistry();
     const e = reg.licenses[hash];
     if (!e) return toast('الاشتراك غير موجود');
@@ -500,6 +508,7 @@ window.setLicStatus = async function (hash, status) {
 window.removeLic = async function (hash) {
   if (!confirm('حذف هذا الاشتراك من السجل نهائياً؟ (لوقفه استخدم «إيقاف» أولاً — الحذف وحده لا يوقفه)')) return;
   try {
+    await refreshBeforeSave();
     const reg = ensureRegistry();
     delete reg.licenses[hash];
     await saveRegistry(reg);
@@ -515,8 +524,8 @@ window.extendLic = function (hash, name) {
 };
 
 window.setDevStatus = async function (id, status) {
-  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
   try {
+    await refreshBeforeSave();
     const reg = ensureRegistry();
     if (!reg.devices[id]) return toast('الجهاز غير موجود');
     reg.devices[id].status = status;
@@ -531,6 +540,7 @@ window.setDevStatus = async function (id, status) {
 window.removeDev = async function (id) {
   if (!confirm('حذف هذا الجهاز من السجل نهائياً؟')) return;
   try {
+    await refreshBeforeSave();
     const reg = ensureRegistry();
     delete reg.devices[id];
     await saveRegistry(reg);
@@ -541,8 +551,8 @@ window.removeDev = async function (id) {
 
 // ==================== رسالة المالك ====================
 $('notice-save').onclick = async () => {
-  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
   try {
+    await refreshBeforeSave();
     const reg = ensureRegistry();
     reg.notice = $('notice-text').value.trim();
     await saveRegistry(reg);
@@ -550,8 +560,8 @@ $('notice-save').onclick = async () => {
   } catch (e) { toast('تعذر الحفظ: ' + e.message); }
 };
 $('notice-clear').onclick = async () => {
-  if (!S.token) return toast('أدخل رمز الوصول من الإعدادات أولاً');
   try {
+    await refreshBeforeSave();
     const reg = ensureRegistry();
     reg.notice = '';
     $('notice-text').value = '';
@@ -581,7 +591,7 @@ $('set-test').onclick = async () => {
 $('set-token').value = S.token;
 $('set-secret').value = S.secret;
 $('set-repo').value = S.repo;
-if (S.token) { testConn(); }
+if (S.token) { testConn().then(ok => ok && loadRegistry()); }
 </script>
 </body>
 </html>
